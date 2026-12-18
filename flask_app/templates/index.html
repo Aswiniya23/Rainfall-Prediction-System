@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Rainfall Prediction System</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            padding: 45px 20px;
+
+            background:
+                linear-gradient(
+                    rgba(0, 0, 0, 0.18),
+                    rgba(0, 0, 0, 0.30)
+                ),
+                url("/static/rainy-road2.webp");
+
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+        }
+
+        /* Main Transparent Glass Dashboard */
+        .container {
+            max-width: 1050px;
+            margin: auto;
+            padding: 38px;
+
+            background: rgba(255, 255, 255, 0.07);
+
+            border: 1px solid rgba(255, 255, 255, 0.30);
+            border-radius: 22px;
+
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .header-tag {
+            display: inline-block;
+            padding: 9px 18px;
+            margin-bottom: 18px;
+
+            color: #ffe2a1;
+            background: rgba(255, 255, 255, 0.10);
+
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 30px;
+
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            color: #ffffff;
+            font-size: 36px;
+            margin-bottom: 13px;
+
+            text-shadow: 0 3px 12px rgba(0, 0, 0, 0.8);
+        }
+
+        .header p {
+            color: #ffffff;
+            font-size: 15px;
+            line-height: 1.7;
+
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+        }
+
+        /* Section Headings */
+        .section-title {
+            color: #ffe2a1;
+            font-size: 19px;
+            margin: 30px 0 20px;
+            padding-bottom: 12px;
+
+            border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+        }
+
+        /* Form Layout */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 9px;
+
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 600;
+
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+        }
+
+        /* Transparent Input Fields */
+        input,
+        select {
+            width: 100%;
+            padding: 14px;
+
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.13);
+
+            border: 1px solid rgba(255, 255, 255, 0.42);
+            border-radius: 9px;
+
+            font-size: 14px;
+            outline: none;
+
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+
+            transition: 0.3s;
+        }
+
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.75);
+        }
+
+        input:focus,
+        select:focus {
+            background: rgba(255, 255, 255, 0.20);
+            border-color: #ffe2a1;
+
+            box-shadow: 0 0 0 3px rgba(255, 226, 161, 0.15);
+        }
+
+        /* Dropdown Options */
+        select option {
+            color: #222222;
+            background: #ffffff;
+        }
+
+        /* Predict Button */
+        button {
+            width: 100%;
+            margin-top: 35px;
+            padding: 16px;
+
+            color: #282016;
+            background: linear-gradient(
+                135deg,
+                #ffe5a8,
+                #d7ad55
+            );
+
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            border-radius: 10px;
+
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+
+            box-shadow: 0 8px 25px rgba(255, 213, 130, 0.35);
+        }
+
+        /* Prediction Result */
+        .result {
+            margin-top: 30px;
+            padding: 24px;
+
+            text-align: center;
+            border-radius: 13px;
+
+            font-size: 20px;
+            font-weight: bold;
+
+            backdrop-filter: blur(3px);
+            -webkit-backdrop-filter: blur(3px);
+        }
+
+        .rain {
+            color: #ffffff;
+            background: rgba(35, 110, 145, 0.40);
+
+            border: 1px solid rgba(180, 225, 255, 0.55);
+        }
+
+        .no-rain {
+            color: #ffffff;
+            background: rgba(34, 115, 82, 0.40);
+
+            border: 1px solid rgba(180, 255, 205, 0.55);
+        }
+
+        .error {
+            color: #ffffff;
+            background: rgba(170, 45, 45, 0.50);
+
+            border: 1px solid rgba(255, 180, 180, 0.55);
+        }
+
+        .result-icon {
+            display: block;
+            font-size: 36px;
+            margin-bottom: 12px;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+
+            color: #ffffff;
+            font-size: 12px;
+
+            margin-top: 30px;
+
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 650px) {
+
+            body {
+                padding: 20px 12px;
+                background-attachment: scroll;
+            }
+
+            .container {
+                padding: 23px 17px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+
+            .section-title {
+                font-size: 17px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+    <div class="header">
+
+        <span class="header-tag">Weather Intelligence</span>
+
+        <h1>Rainfall Prediction System</h1>
+
+        <p>
+            Analyze weather conditions and predict
+            whether rainfall is expected tomorrow.
+        </p>
+
+    </div>
+
+    <form action="/predict" method="POST">
+
+        <!-- Location and Temperature -->
+        <h2 class="section-title">Location & Temperature</h2>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Location</label>
+
+                <select name="Location" required>
+                    <option value="">Select Location</option>
+
+                    {% for location in locations %}
+                    <option value="{{ loop.index0 }}">{{ location }}</option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Minimum Temperature (°C)</label>
+                <input type="number" step="any" name="MinTemp" required>
+            </div>
+
+            <div class="form-group">
+                <label>Maximum Temperature (°C)</label>
+                <input type="number" step="any" name="MaxTemp" required>
+            </div>
+
+            <div class="form-group">
+                <label>Temperature 9 AM (°C)</label>
+                <input type="number" step="any" name="Temp9am" required>
+            </div>
+
+            <div class="form-group">
+                <label>Temperature 3 PM (°C)</label>
+                <input type="number" step="any" name="Temp3pm" required>
+            </div>
+
+            <div class="form-group">
+                <label>Month</label>
+
+                <select name="Month" required>
+                    <option value="">Select Month</option>
+
+                    {% for month in range(1, 13) %}
+                    <option value="{{ month }}">{{ month }}</option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+        </div>
+
+        <!-- Rainfall and Sunlight -->
+        <h2 class="section-title">Rainfall & Sunlight</h2>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Rainfall (mm)</label>
+                <input type="number" step="any" name="Rainfall" required>
+            </div>
+
+            <div class="form-group">
+                <label>Evaporation (mm)</label>
+                <input type="number" step="any" name="Evaporation" required>
+            </div>
+
+            <div class="form-group">
+                <label>Sunshine (hours)</label>
+                <input type="number" step="any" name="Sunshine" required>
+            </div>
+
+            <div class="form-group">
+                <label>Rain Today</label>
+
+                <select name="RainToday" required>
+                    <option value="">Select</option>
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+                </select>
+            </div>
+
+        </div>
+
+        <!-- Wind Conditions -->
+        <h2 class="section-title">Wind Conditions</h2>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Wind Gust Direction</label>
+
+                <select name="WindGustDir" required>
+                    <option value="">Select Direction</option>
+
+                    {% for direction in directions %}
+                    <option value="{{ loop.index0 }}">{{ direction }}</option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Wind Gust Speed (km/h)</label>
+                <input type="number" step="any" name="WindGustSpeed" required>
+            </div>
+
+            <div class="form-group">
+                <label>Wind Direction 9 AM</label>
+
+                <select name="WindDir9am" required>
+                    <option value="">Select Direction</option>
+
+                    {% for direction in directions %}
+                    <option value="{{ loop.index0 }}">{{ direction }}</option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Wind Direction 3 PM</label>
+
+                <select name="WindDir3pm" required>
+                    <option value="">Select Direction</option>
+
+                    {% for direction in directions %}
+                    <option value="{{ loop.index0 }}">{{ direction }}</option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Wind Speed 9 AM (km/h)</label>
+                <input type="number" step="any" name="WindSpeed9am" required>
+            </div>
+
+            <div class="form-group">
+                <label>Wind Speed 3 PM (km/h)</label>
+                <input type="number" step="any" name="WindSpeed3pm" required>
+            </div>
+
+        </div>
+
+        <!-- Humidity and Atmospheric Conditions -->
+        <h2 class="section-title">Humidity & Atmospheric Conditions</h2>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Humidity 9 AM (%)</label>
+                <input type="number" step="any" name="Humidity9am" required>
+            </div>
+
+            <div class="form-group">
+                <label>Humidity 3 PM (%)</label>
+                <input type="number" step="any" name="Humidity3pm" required>
+            </div>
+
+            <div class="form-group">
+                <label>Pressure 9 AM (hPa)</label>
+                <input type="number" step="any" name="Pressure9am" required>
+            </div>
+
+            <div class="form-group">
+                <label>Pressure 3 PM (hPa)</label>
+                <input type="number" step="any" name="Pressure3pm" required>
+            </div>
+
+            <div class="form-group">
+                <label>Cloud 9 AM</label>
+                <input type="number" min="0" max="8" step="any" name="Cloud9am" required>
+            </div>
+
+            <div class="form-group">
+                <label>Cloud 3 PM</label>
+                <input type="number" min="0" max="8" step="any" name="Cloud3pm" required>
+            </div>
+
+        </div>
+
+        <!-- Prediction Button -->
+        <button type="submit">
+            Predict Tomorrow's Rainfall →
+        </button>
+
+    </form>
+
+    <!-- Prediction Result -->
+    {% if prediction_text %}
+
+        {% if prediction_text == "Rain Tomorrow" %}
+
+            <div class="result rain">
+                <span class="result-icon">🌧️</span>
+                Rain Expected Tomorrow
+            </div>
+
+        {% elif prediction_text == "No Rain Tomorrow" %}
+
+            <div class="result no-rain">
+                <span class="result-icon">☀️</span>
+                No Rain Expected Tomorrow
+            </div>
+
+        {% else %}
+
+            <div class="result error">
+                <span class="result-icon">⚠️</span>
+                {{ prediction_text }}
+            </div>
+
+        {% endif %}
+
+    {% endif %}
+
+    <!-- Footer -->
+    <div class="footer">
+        Machine Learning Based Weather Prediction
+    </div>
+
+</div>
+
+</body>
+
+</html>
